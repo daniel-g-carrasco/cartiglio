@@ -25,6 +25,7 @@ from cartiglio.core.dates import format_user_date, parse_user_date
 from cartiglio.core.model import CartiglioError, NothingToChange, _date_list, describe
 from cartiglio.i18n import _
 
+from .input_style import align_label_baseline, load_input_style
 from .winquirks import win_watch_quirks
 
 # the window restored from the taskbar: a check for updates this many seconds
@@ -637,7 +638,7 @@ def run_gui(argv, settings: Settings) -> int:
             self.stack.add_named(self.pictures, "show")
             box.append(self.stack)
             self.set_child(box)
-            self._token = 0
+            self._preview_revision = 0
             self._load()
 
         @staticmethod
@@ -656,14 +657,14 @@ def run_gui(argv, settings: Settings) -> int:
                 _("New date: {date}. The dates to change are outlined in red; the "
                   "outline appears only here.").format(date=format_user_date(new_date)))
             self.stack.set_visible_child_name("wait")
-            self._token += 1
-            token = self._token
+            self._preview_revision += 1
+            preview_revision = self._preview_revision
             self._parent.request_preview(
                 self._row.analysis, set(self._row.selection), new_date, page,
-                lambda result, err: self._shown(token, result, err))
+                lambda result, err: self._shown(preview_revision, result, err))
 
-        def _shown(self, token, result, err):
-            if token != self._token:
+        def _shown(self, preview_revision, result, err):
+            if preview_revision != self._preview_revision:
                 return  # a newer page was asked for meanwhile
             if err:
                 self.caption.set_label(_("Preview failed: {error}").format(error=err))
@@ -870,6 +871,9 @@ def run_gui(argv, settings: Settings) -> int:
             self.date_box.add_css_class("linked")
             self.date_box.append(self.date_entry)
             self.date_box.append(cal_btn)
+            if hasattr(self.date_box, "set_baseline_child"):
+                self.date_box.set_baseline_child(0)
+            align_label_baseline(self.date_box, date_label, self.date_entry)
             check = Gtk.CheckButton(label=_("Overwrite existing files"))
             check.set_margin_start(8)
             check.connect("toggled", lambda c: setattr(self, "_overwrite", c.get_active()))
@@ -1737,6 +1741,7 @@ def run_gui(argv, settings: Settings) -> int:
                 larger_system_font()
             _mark("startup")
             display = Gdk.Display.get_default()
+            load_input_style(display)
             bundle = getattr(sys, "_MEIPASS", None)
             if bundle:  # icons shipped inside the PyInstaller bundle
                 Gtk.IconTheme.get_for_display(display).add_search_path(

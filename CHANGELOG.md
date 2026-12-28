@@ -4,6 +4,12 @@ What changes for whoever uses Cartiglio. The notes of the versions released
 up to 1.1.6 are in `data/io.github.daniel_g_carrasco.cartiglio.metainfo.xml`
 and on the GitHub releases.
 
+## [1.1.9] - 2026-12-29
+
+### Changed
+
+- The text in the date field aligns vertically with the adjacent controls.
+
 ## [1.1.8] - 2026-11-27
 
 ### Fixed
